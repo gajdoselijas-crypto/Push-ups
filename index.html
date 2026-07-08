@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Kliková výzva</title>
+
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Kliky" />
+<meta name="theme-color" content="#1F2E28" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --board: #1F2E28;
+    --board-edge: #16211C;
+    --chalk: #EDEBE3;
+    --chalk-dim: #B9C2BA;
+    --danger: #FF6F5E;
+    --display: 'Anton', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, var(--board), var(--board-edge));
+    color: var(--chalk);
+    font-family: var(--body);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app { padding: 22px 18px 48px; max-width: 480px; margin: 0 auto; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #FFC93C;
+    margin-top: 6px;
+  }
+  h1.title {
+    font-family: var(--display);
+    color: var(--chalk);
+    font-size: 34px;
+    margin: 2px 0 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  p.sub {
+    color: var(--chalk-dim);
+    font-size: 14px;
+    margin-top: -4px;
+    line-height: 1.4;
+  }
+
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(237,235,227,0.25);
+    background: rgba(0,0,0,0.2);
+    color: var(--chalk);
+    font-family: var(--body);
+    font-size: 15px;
+    outline: none;
+  }
+  .row { display: flex; gap: 8px; }
+  .row > input { margin-top: 0; flex: 1; }
+
+  .btn-primary {
+    width: 100%;
+    margin-top: 16px;
+    padding: 13px 14px;
+    border-radius: 10px;
+    border: none;
+    background: #FFC93C;
+    color: #1F2E28;
+    font-family: var(--body);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .btn-quick {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 8px;
+    border: 1px solid rgba(237,235,227,0.2);
+    background: rgba(237,235,227,0.06);
+    color: var(--chalk);
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-card {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 2px solid;
+    background: rgba(0,0,0,0.18);
+    color: var(--chalk);
+    font-family: var(--display);
+    font-size: 17px;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 10px;
+  }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    display: inline-block; margin-right: 10px; flex-shrink: 0;
+  }
+  .btn-remove {
+    width: 38px; height: 38px; margin-top: 10px;
+    border-radius: 8px; border: 1px solid rgba(255,111,94,0.4);
+    background: rgba(255,111,94,0.1); color: var(--danger);
+    font-size: 14px; cursor: pointer; flex-shrink: 0;
+  }
+  .btn-dashed {
+    width: 100%; margin-top: 8px; padding: 10px 0;
+    border-radius: 10px; border: 1.5px dashed rgba(237,235,227,0.3);
+    background: transparent; color: var(--chalk-dim);
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.5px; cursor: pointer;
+  }
+  .link-btn {
+    background: none; border: none; color: var(--chalk-dim);
+    font-family: var(--body); font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0;
+  }
+
+  #leaderboard-box {
+    margin-top: 18px; padding: 18px 10px 10px;
+    background: rgba(0,0,0,0.15); border-radius: 14px;
+    border: 1px solid rgba(237,235,227,0.12);
+  }
+  #leaderboard-row { display: flex; gap: 14px; align-items: flex-end; }
+  #leaderboard-row.scrollable { overflow-x: auto; justify-content: flex-start; }
+  #leaderboard-row.fit { justify-content: space-around; }
+
+  .lb-col { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 62px; }
+  .lb-medal { font-size: 18px; margin-bottom: 2px; }
+  .chalk-bar {
+    position: relative; width: 42px; height: 220px; border-radius: 6px;
+    background: rgba(237,235,227,0.08); border: 2px solid rgba(237,235,227,0.3);
+    overflow: hidden; flex-shrink: 0;
+  }
+  .chalk-bar-fill {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    transition: height 0.5s ease-out;
+  }
+  .chalk-tick {
+    position: absolute; left: 4px; right: 4px; height: 2px;
+    background: rgba(31,46,40,0.35);
+  }
+  .lb-total { font-family: var(--mono); font-weight: 700; font-size: 19px; margin-top: 8px; }
+  .lb-name {
+    font-family: var(--display); font-size: 13px; margin-top: 2px;
+    letter-spacing: 0.4px; text-align: center; line-height: 1.1; word-break: break-word;
+  }
+
+  #stats-row { display: flex; gap: 10px; margin-top: 16px; }
+  .stat-chip {
+    flex: 1; background: rgba(0,0,0,0.18); border-radius: 10px;
+    border: 1px solid rgba(237,235,227,0.12); padding: 10px 8px; text-align: center;
+  }
+  .stat-label {
+    color: var(--chalk-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .stat-value { color: var(--chalk); font-weight: 700; margin-top: 2px; }
+
+  #progress-wrap { margin-top: 10px; }
+  #progress-track { height: 6px; background: rgba(237,235,227,0.1); border-radius: 4px; margin-top: 4px; }
+  #progress-fill { height: 100%; background: #FFC93C; border-radius: 4px; transition: width 0.5s ease; }
+
+  #logger-box {
+    margin-top: 22px; padding: 16px;
+    background: rgba(0,0,0,0.18); border-radius: 14px; border: 1px solid rgba(237,235,227,0.12);
+  }
+  #logger-box .heading {
+    font-family: var(--display); font-size: 18px; margin-bottom: 10px; letter-spacing: 0.5px;
+  }
+  #quick-row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+  #footer-links { margin-top: 18px; }
+
+  #confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .confetti-piece {
+    position: absolute; top: -5%; width: 8px; height: 14px; border-radius: 2px;
+    animation: kv-fall 1.6s ease-in forwards; opacity: 0.9;
+  }
+  @keyframes kv-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.95; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app"><div style="color:var(--chalk-dim); padding:24px;">Načítám tabuli…</div></div>
+<div id="confetti-layer"></div>
+
+<!-- ====================================================================
+     FIREBASE CONFIG — vlož sem svůj vlastní config z Firebase Console
+     (Project settings → obecné → "Vaše aplikace" → Config)
+     ==================================================================== -->
+<script>
+  const firebaseConfig = {
+    apiKey: "VLOŽ_SEM_apiKey",
+    authDomain: "VLOŽ_SEM_authDomain",
+    databaseURL: "VLOŽ_SEM_databaseURL",
+    projectId: "VLOŽ_SEM_projectId",
+    storageBucket: "VLOŽ_SEM_storageBucket",
+    messagingSenderId: "VLOŽ_SEM_messagingSenderId",
+    appId: "VLOŽ_SEM_appId"
+  };
+</script>
+<!-- ==================================================================== -->
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  const ACCENTS = ["#FFC93C", "#FF6F5E", "#5EC8D8", "#7FD9A8", "#B98CE0", "#FFA45C"];
+  const LEVELS = [
+    { min: 0, label: "ROZCVIČKA" },
+    { min: 250, label: "BRONZOVÝ SVAL" },
+    { min: 750, label: "STŘÍBRNÝ SVAL" },
+    { min: 1500, label: "ZLATÝ SVAL" },
+    { min: 3000, label: "LEGENDA POSILOVNY" },
+  ];
+
+  function levelFor(total) {
+    let cur = LEVELS[0];
+    for (const l of LEVELS) if (total >= l.min) cur = l;
+    return cur;
+  }
+  function nextLevel(total) {
+    return LEVELS.find((l) => l.min > total) || null;
+  }
+  function todayStr(d) {
+    d = d || new Date();
+    return d.toISOString().slice(0, 10);
+  }
+  function dayIndex(startDate) {
+    const start = new Date(startDate + "T00:00:00");
+    return Math.floor((new Date() - start) / 86400000);
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // ---------- Firebase init ----------
+  function showFatalError(message) {
+    app.innerHTML = '<div class="eyebrow" style="color:var(--danger);">Chyba pripojeni</div>' +
+      '<h1 class="title" style="font-size:26px;">Nejde se pripojit</h1>' +
+      '<p class="sub">' + esc(message) + '</p>';
+  }
+
+  const stillPlaceholder = Object.values(firebaseConfig).some((v) => String(v).indexOf("VLOZ_SEM") !== -1 || String(v).indexOf("VLOŽ_SEM") !== -1);
+  if (stillPlaceholder) {
+    showFatalError("V souboru index.html jeste nejsou vyplnene udaje z Firebase. Otevri sekci FIREBASE CONFIG uplne nahore v kodu a nahrad vsechny hodnoty za sve vlastni z Firebase Console.");
+    return;
+  }
+
+  let firebaseInitOk = true;
+  try {
+    firebase.initializeApp(firebaseConfig);
+  } catch (e) {
+    firebaseInitOk = false;
+    showFatalError("Neplatna Firebase konfigurace (" + e.message + "). Zkontroluj presnou shodu s Firebase Console, vcetne uvozovek a carek.");
+  }
+  if (!firebaseInitOk) return;
+
+  const db = firebase.database();
+  const metaRef = db.ref("meta");
+  const logsRef = db.ref("logs");
+
+  const connectTimeout = setTimeout(function () {
+    showFatalError('Appka se nemuze pripojit k databazi. Nejcastejsi pricina: v Firebase Console -> Realtime Database -> zalozka "Rules" nejsou nastavena prava ke cteni/zapisu (musi tam byt true/true a kliknuto na Publish). Zkontroluj to a stranku pak obnov.');
+  }, 7000);
+
+  // ---------- App state ----------
+  const state = { meta: null, logs: {}, me: localStorage.getItem("kv_me") || null };
+  let currentScreen = null;
+  let prevLevelLabel = null;
+
+  const app = document.getElementById("app");
+
+  function participantsArr() {
+    if (!state.meta || !state.meta.participants) return [];
+    return Object.entries(state.meta.participants).map(([id, p]) => ({ id, ...p }));
+  }
+  function entriesFor(pid) {
+    const node = state.logs[pid];
+    return node ? Object.values(node) : [];
+  }
+  function totalFor(pid) {
+    return entriesFor(pid).reduce((s, e) => s + (e.amount || 0), 0);
+  }
+  function todayFor(pid) {
+    const t = todayStr();
+    return entriesFor(pid).filter((e) => e.date === t).reduce((s, e) => s + (e.amount || 0), 0);
+  }
+  function streakFor(pid) {
+    const days = new Set(entriesFor(pid).map((e) => e.date));
+    let streak = 0;
+    let d = new Date();
+    while (days.has(todayStr(d))) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  }
+
+  function determineScreen() {
+    let screen;
+    if (!state.meta) screen = "setup";
+    else if (!state.me || !state.meta.participants || !state.meta.participants[state.me]) screen = "whoAreYou";
+    else screen = "dashboard";
+
+    if (screen !== currentScreen) {
+      currentScreen = screen;
+      renderScreen();
+    } else if (screen === "dashboard") {
+      renderLeaderboard();
+    } else if (screen === "whoAreYou") {
+      renderScreen(); // participant list can change while choosing
+    }
+  }
+
+  function renderScreen() {
+    if (currentScreen === "setup") return renderSetup();
+    if (currentScreen === "whoAreYou") return renderWhoAreYou();
+    if (currentScreen === "dashboard") return renderDashboard();
+  }
+
+  // ---------- SETUP ----------
+  let setupNames = ["", "", ""];
+
+  function renderSetup() {
+    app.innerHTML = `
+      <div class="eyebrow">Nová výzva</div>
+      <h1 class="title">Kliková výzva</h1>
+      <p class="sub">Zapiš jména soutěžících (klidně jich přidej víc) a délku výzvy. Pak pošli odkaz ostatním — telefony se samy sesynchronizují v reálném čase.</p>
+      <div id="setup-fields"></div>
+      <button class="btn-dashed" id="add-field-btn">+ PŘIDAT DALŠÍHO SOUTĚŽÍCÍHO</button>
+      <label style="color:var(--chalk-dim); font-size:13px; display:block; margin-top:14px;">Délka výzvy (dní)</label>
+      <input type="number" id="setup-days" value="30" />
+      <button class="btn-primary" id="create-btn">VYTVOŘIT VÝZVU</button>
+    `;
+    renderSetupFields();
+    document.getElementById("add-field-btn").onclick = () => {
+      if (setupNames.length < 12) setupNames.push("");
+      renderSetupFields();
+    };
+    document.getElementById("create-btn").onclick = () => {
+      const days = document.getElementById("setup-days").value;
+      const names = setupNames.map((n) => n.trim()).filter(Boolean);
+      if (names.length < 2) return;
+      metaRef.child("startDate").set(todayStr());
+      metaRef.child("days").set(Number(days) || 30);
+      names.forEach((name, i) => {
+        metaRef.child("participants").push({ name, color: ACCENTS[i % ACCENTS.length] });
+      });
+    };
+  }
+  function renderSetupFields() {
+    const wrap = document.getElementById("setup-fields");
+    wrap.innerHTML = setupNames
+      .map(
+        (val, i) => `
+      <div class="row" style="margin-top:${i === 0 ? "0" : "8px"};">
+        <input type="text" data-idx="${i}" class="setup-name-input" value="${esc(val)}"
+               placeholder="Soutěžící ${i + 1}${i === 0 ? " (třeba Táta)" : ""}" />
+        ${setupNames.length > 2 ? `<button class="btn-remove" data-idx="${i}" style="margin-top:0;">✕</button>` : ""}
+      </div>`
+      )
+      .join("");
+    wrap.querySelectorAll(".setup-name-input").forEach((inp) => {
+      inp.oninput = (e) => (setupNames[Number(e.target.dataset.idx)] = e.target.value);
+    });
+    wrap.querySelectorAll(".btn-remove").forEach((btn) => {
+      btn.onclick = (e) => {
+        const idx = Number(e.target.dataset.idx);
+        if (setupNames.length > 2) {
+          setupNames.splice(idx, 1);
+          renderSetupFields();
+        }
+      };
+    });
+  }
+
+  // ---------- WHO ARE YOU ----------
+  function renderWhoAreYou() {
+    const list = participantsArr();
+    app.innerHTML = `
+      <div class="eyebrow">Den ${Math.max(1, dayIndex(state.meta.startDate) + 1)} / ${state.meta.days}</div>
+      <h1 class="title">Kdo jsi?</h1>
+      <p class="sub">Vyber svoje jméno — tenhle telefon si ho zapamatuje.</p>
+      <div id="who-list">
+        ${list
+          .map(
+            (p) => `<button class="btn-card who-btn" data-id="${p.id}" style="border-color:${p.color};">
+              <span class="dot" style="background:${p.color};"></span>${esc(p.name)}
+            </button>`
+          )
+          .join("")}
+      </div>
+      <div style="height:1px; background:rgba(237,235,227,0.15); margin:18px 0 14px;"></div>
+      <div style="color:var(--chalk-dim); font-size:13px; margin-bottom:8px;">Nejsi v seznamu?</div>
+      <div class="row">
+        <input type="text" id="join-name" placeholder="Tvoje jméno" />
+        <button class="btn-primary" id="join-btn" style="margin-top:0; width:110px;">PŘIDAT SE</button>
+      </div>
+    `;
+    app.querySelectorAll(".who-btn").forEach((btn) => {
+      btn.onclick = () => selectMe(btn.dataset.id);
+    });
+    document.getElementById("join-btn").onclick = () => {
+      const name = document.getElementById("join-name").value;
+      addParticipant(name, true);
+    };
+  }
+
+  function selectMe(pid) {
+    state.me = pid;
+    localStorage.setItem("kv_me", pid);
+    determineScreen();
+  }
+
+  function addParticipant(rawName, autoSelect) {
+    const name = (rawName || "").trim();
+    if (!name) return;
+    const list = participantsArr();
+    const existing = list.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      if (autoSelect) selectMe(existing.id);
+      return;
+    }
+    const color = ACCENTS[list.length % ACCENTS.length];
+    const ref = metaRef.child("participants").push({ name, color });
+    if (autoSelect) selectMe(ref.key);
+  }
+
+  // ---------- DASHBOARD (static shell, rendered once per entry) ----------
+  function renderDashboard() {
+    const dIdx = dayIndex(state.meta.startDate) + 1;
+    const daysLeft = Math.max(0, state.meta.days - dIdx + 1);
+    const myName = (state.meta.participants[state.me] || {}).name || "";
+
+    app.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:baseline;">
+        <div class="eyebrow">Den ${Math.min(dIdx, state.meta.days)} / ${state.meta.days}</div>
+        <span style="color:var(--chalk-dim); font-family:var(--mono); font-size:12px;">${daysLeft} dní zbývá</span>
+      </div>
+      <h1 class="title">Kliková výzva</h1>
+
+      <div id="leaderboard-box"><div id="leaderboard-row"></div></div>
+
+      <div id="stats-row"></div>
+      <div id="progress-wrap"></div>
+
+      <div id="logger-box">
+        <div class="heading">ZAPSAT SÉRII</div>
+        <div id="quick-row">
+          <button class="btn-quick" data-amt="10">+10</button>
+          <button class="btn-quick" data-amt="20">+20</button>
+          <button class="btn-quick" data-amt="30">+30</button>
+        </div>
+        <div class="row">
+          <input type="number" inputmode="numeric" id="custom-amount" placeholder="vlastní počet" />
+          <button class="btn-primary" id="add-custom-btn" style="margin-top:0; width:110px;">PŘIDAT</button>
+        </div>
+      </div>
+
+      <div id="footer-links">
+        <button class="link-btn" id="switch-me-btn">Nejsem ${esc(myName)} — vybrat znovu</button>
+        <span style="color:var(--chalk-dim); font-size:12px; margin:0 8px;">·</span>
+        <button class="link-btn" id="toggle-add-btn">+ Přidat dalšího soutěžícího</button>
+      </div>
+      <div id="add-participant-row" class="row" style="margin-top:10px; display:none;">
+        <input type="text" id="new-participant-name" placeholder="Jméno nového soutěžícího" />
+        <button class="btn-quick" id="confirm-add-btn" style="width:100px;">Přidat</button>
+      </div>
+    `;
+
+    app.querySelectorAll(".btn-quick[data-amt]").forEach((btn) => {
+      btn.onclick = () => logReps(Number(btn.dataset.amt));
+    });
+    document.getElementById("add-custom-btn").onclick = () => {
+      const inp = document.getElementById("custom-amount");
+      logReps(Number(inp.value));
+      inp.value = "";
+    };
+    document.getElementById("switch-me-btn").onclick = () => {
+      state.me = null;
+      localStorage.removeItem("kv_me");
+      determineScreen();
+    };
+    document.getElementById("toggle-add-btn").onclick = () => {
+      const row = document.getElementById("add-participant-row");
+      row.style.display = row.style.display === "none" ? "flex" : "none";
+    };
+    document.getElementById("confirm-add-btn").onclick = () => {
+      const inp = document.getElementById("new-participant-name");
+      addParticipant(inp.value, false);
+      inp.value = "";
+      document.getElementById("add-participant-row").style.display = "none";
+    };
+
+    prevLevelLabel = null; // reset so we don't confetti on screen entry
+    renderLeaderboard();
+  }
+
+  function logReps(amt) {
+    if (!amt || amt <= 0) return;
+    const entry = { date: todayStr(), amount: amt, ts: Date.now() };
+    logsRef.child(state.me).push(entry);
+  }
+
+  // ---------- DASHBOARD (dynamic bits only — never touches inputs) ----------
+  function renderLeaderboard() {
+    if (currentScreen !== "dashboard") return;
+    const list = participantsArr().map((p) => ({ ...p, total: totalFor(p.id) }));
+    const maxTotal = Math.max(10, ...list.map((p) => p.total));
+    const sorted = [...list].sort((a, b) => b.total - a.total);
+    const many = sorted.length > 4;
+
+    const row = document.getElementById("leaderboard-row");
+    if (row) {
+      row.className = many ? "scrollable" : "fit";
+      row.innerHTML = sorted
+        .map((p, i) => {
+          const pct = maxTotal > 0 ? Math.min(100, (p.total / maxTotal) * 100) : 0;
+          const ticks = Math.floor(220 / 14);
+          const ticksHtml = Array.from({ length: ticks })
+            .map((_, t) => `<div class="chalk-tick" style="bottom:${t * 14 + 6}px;"></div>`)
+            .join("");
+          return `
+          <div class="lb-col">
+            ${i === 0 && p.total > 0 ? '<div class="lb-medal">🥇</div>' : ""}
+            <div class="chalk-bar">
+              <div class="chalk-bar-fill" style="height:${pct}%; background:${p.color};"></div>
+              ${ticksHtml}
+            </div>
+            <div class="lb-total">${p.total}</div>
+            <div class="lb-name" style="color:${p.id === state.me ? p.color : "var(--chalk-dim)"};">
+              ${esc(p.name.toUpperCase())}${p.id === state.me ? " (TY)" : ""}
+            </div>
+          </div>`;
+        })
+        .join("");
+    }
+
+    const myTotal = totalFor(state.me);
+    const myToday = todayFor(state.me);
+    const myStreak = streakFor(state.me);
+    const myLevel = levelFor(myTotal);
+    const myNext = nextLevel(myTotal);
+
+    const statsRow = document.getElementById("stats-row");
+    if (statsRow) {
+      statsRow.innerHTML = `
+        <div class="stat-chip"><div class="stat-label">DNES</div><div class="stat-value" style="font-family:var(--mono); font-size:18px;">${myToday}</div></div>
+        <div class="stat-chip"><div class="stat-label">ŠŇŮRA</div><div class="stat-value" style="font-family:var(--mono); font-size:18px;">${myStreak} 🔥</div></div>
+        <div class="stat-chip"><div class="stat-label">LEVEL</div><div class="stat-value" style="font-family:var(--display); font-size:13px; letter-spacing:0.4px;">${myLevel.label}</div></div>
+      `;
+    }
+
+    const progressWrap = document.getElementById("progress-wrap");
+    if (progressWrap) {
+      if (myNext) {
+        const pct = Math.min(100, (myTotal / myNext.min) * 100);
+        progressWrap.innerHTML = `
+          <div style="font-size:11px; color:var(--chalk-dim);">Do levelu „${myNext.label}“ zbývá ${myNext.min - myTotal} kliků</div>
+          <div id="progress-track"><div id="progress-fill" style="width:${pct}%;"></div></div>
+        `;
+      } else {
+        progressWrap.innerHTML = "";
+      }
+    }
+
+    // level-up confetti
+    const lvl = myLevel.label;
+    if (prevLevelLabel && prevLevelLabel !== lvl) fireConfetti();
+    prevLevelLabel = lvl;
+  }
+
+  function fireConfetti() {
+    const layer = document.getElementById("confetti-layer");
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement("div");
+      el.className = "confetti-piece";
+      el.style.left = Math.random() * 100 + "%";
+      el.style.background = ACCENTS[i % ACCENTS.length];
+      el.style.animationDelay = Math.random() * 0.3 + "s";
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }
+  }
+
+  // ---------- Firebase listeners ----------
+  metaRef.on(
+    "value",
+    (snap) => {
+      clearTimeout(connectTimeout);
+      state.meta = snap.val();
+      determineScreen();
+    },
+    (err) => {
+      clearTimeout(connectTimeout);
+      showFatalError('Pristup k databazi byl odmitnut (' + err.message + '). V Firebase Console otevri Realtime Database -> zalozku "Rules" a nastav { "rules": { ".read": true, ".write": true } }, pak klikni na Publish.');
+    }
+  );
+  logsRef.on(
+    "value",
+    (snap) => {
+      clearTimeout(connectTimeout);
+      state.logs = snap.val() || {};
+      determineScreen();
+    },
+    (err) => {
+      clearTimeout(connectTimeout);
+      showFatalError('Pristup k databazi byl odmitnut (' + err.message + '). V Firebase Console otevri Realtime Database -> zalozku "Rules" a nastav { "rules": { ".read": true, ".write": true } }, pak klikni na Publish.');
+    }
+  );
+
+  // ---------- PWA service worker ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
