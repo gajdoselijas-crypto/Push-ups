@@ -210,10 +210,28 @@
 <div id="app"><div style="color:var(--chalk-dim); padding:24px;">Načítám tabuli…</div></div>
 <div id="confetti-layer"></div>
 
-<!-- ====================================================================
-     FIREBASE CONFIG — vlož sem svůj vlastní config z Firebase Console
-     (Project settings → obecné → "Vaše aplikace" → Config)
-     ==================================================================== -->
+<// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCG39Rrn1ThypSj-qPPTjpIQDJ1UUucs3c",
+  authDomain: "kliky-chalange.firebaseapp.com",
+  databaseURL: "https://kliky-chalange-default-rtdb.firebaseio.com",
+  projectId: "kliky-chalange",
+  storageBucket: "kliky-chalange.firebasestorage.app",
+  messagingSenderId: "768691110032",
+  appId: "1:768691110032:web:d4e7f7bb05bc6652e3d815",
+  measurementId: "G-8Y2G2WHXZ0"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app); -->
 <script>
   const firebaseConfig = {
     apiKey: "VLOŽ_SEM_apiKey",
@@ -225,7 +243,6 @@
     appId: "VLOŽ_SEM_appId"
   };
 </script>
-<!-- ==================================================================== -->
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
