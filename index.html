@@ -210,28 +210,10 @@
 <div id="app"><div style="color:var(--chalk-dim); padding:24px;">Načítám tabuli…</div></div>
 <div id="confetti-layer"></div>
 
-<// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyCG39Rrn1ThypSj-qPPTjpIQDJ1UUucs3c",
-  authDomain: "kliky-chalange.firebaseapp.com",
-  databaseURL: "https://kliky-chalange-default-rtdb.firebaseio.com",
-  projectId: "kliky-chalange",
-  storageBucket: "kliky-chalange.firebasestorage.app",
-  messagingSenderId: "768691110032",
-  appId: "1:768691110032:web:d4e7f7bb05bc6652e3d815",
-  measurementId: "G-8Y2G2WHXZ0"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app); -->
+<!-- ====================================================================
+     FIREBASE CONFIG — vlož sem svůj vlastní config z Firebase Console
+     (Project settings → obecné → "Vaše aplikace" → Config)
+     ==================================================================== -->
 <script>
   const firebaseConfig = {
     apiKey: "VLOŽ_SEM_apiKey",
@@ -243,9 +225,10 @@ const analytics = getAnalytics(app); -->
     appId: "VLOŽ_SEM_appId"
   };
 </script>
+<!-- ==================================================================== -->
 
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 
 <script>
 (function () {
@@ -281,34 +264,10 @@ const analytics = getAnalytics(app); -->
   }
 
   // ---------- Firebase init ----------
-  function showFatalError(message) {
-    app.innerHTML = '<div class="eyebrow" style="color:var(--danger);">Chyba pripojeni</div>' +
-      '<h1 class="title" style="font-size:26px;">Nejde se pripojit</h1>' +
-      '<p class="sub">' + esc(message) + '</p>';
-  }
-
-  const stillPlaceholder = Object.values(firebaseConfig).some((v) => String(v).indexOf("VLOZ_SEM") !== -1 || String(v).indexOf("VLOŽ_SEM") !== -1);
-  if (stillPlaceholder) {
-    showFatalError("V souboru index.html jeste nejsou vyplnene udaje z Firebase. Otevri sekci FIREBASE CONFIG uplne nahore v kodu a nahrad vsechny hodnoty za sve vlastni z Firebase Console.");
-    return;
-  }
-
-  let firebaseInitOk = true;
-  try {
-    firebase.initializeApp(firebaseConfig);
-  } catch (e) {
-    firebaseInitOk = false;
-    showFatalError("Neplatna Firebase konfigurace (" + e.message + "). Zkontroluj presnou shodu s Firebase Console, vcetne uvozovek a carek.");
-  }
-  if (!firebaseInitOk) return;
-
+  firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
   const metaRef = db.ref("meta");
   const logsRef = db.ref("logs");
-
-  const connectTimeout = setTimeout(function () {
-    showFatalError('Appka se nemuze pripojit k databazi. Nejcastejsi pricina: v Firebase Console -> Realtime Database -> zalozka "Rules" nejsou nastavena prava ke cteni/zapisu (musi tam byt true/true a kliknuto na Publish). Zkontroluj to a stranku pak obnov.');
-  }, 7000);
 
   // ---------- App state ----------
   const state = { meta: null, logs: {}, me: localStorage.getItem("kv_me") || null };
@@ -631,30 +590,14 @@ const analytics = getAnalytics(app); -->
   }
 
   // ---------- Firebase listeners ----------
-  metaRef.on(
-    "value",
-    (snap) => {
-      clearTimeout(connectTimeout);
-      state.meta = snap.val();
-      determineScreen();
-    },
-    (err) => {
-      clearTimeout(connectTimeout);
-      showFatalError('Pristup k databazi byl odmitnut (' + err.message + '). V Firebase Console otevri Realtime Database -> zalozku "Rules" a nastav { "rules": { ".read": true, ".write": true } }, pak klikni na Publish.');
-    }
-  );
-  logsRef.on(
-    "value",
-    (snap) => {
-      clearTimeout(connectTimeout);
-      state.logs = snap.val() || {};
-      determineScreen();
-    },
-    (err) => {
-      clearTimeout(connectTimeout);
-      showFatalError('Pristup k databazi byl odmitnut (' + err.message + '). V Firebase Console otevri Realtime Database -> zalozku "Rules" a nastav { "rules": { ".read": true, ".write": true } }, pak klikni na Publish.');
-    }
-  );
+  metaRef.on("value", (snap) => {
+    state.meta = snap.val();
+    determineScreen();
+  });
+  logsRef.on("value", (snap) => {
+    state.logs = snap.val() || {};
+    determineScreen();
+  });
 
   // ---------- PWA service worker ----------
   if ("serviceWorker" in navigator) {
